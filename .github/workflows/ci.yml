@@ -1,0 +1,24 @@
+name: Sanitizer Build & Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build main binary with ASan & UBSan
+        run: make san
+
+      - name: Run all tests with ASan & UBSan
+        run: make test-san
+
+      - name: Build benchmark tool
+        run: make benchmark
