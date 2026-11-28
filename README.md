@@ -40,7 +40,6 @@ bsai-prerequisite-planner/
 ├── tools/                  # Timing & utility programs
 │   └── benchmark_lookup.cpp# Role 2: Hash vs linear-scan timing
 ├── docs/                   # Documentation & reports
-│   ├── attribution.md      # AI tool & code reuse log (required)
 │   ├── expected_answers.md # Role 4: Hand-computed BFS & ranking answers
 │   └── report.md           # Role 5: Final report assembly
 ├── Makefile                # Build & test automation (Role 5)
@@ -93,4 +92,3 @@ make clean
    - e.g. `storage: add findById with unit test`
 4. Run the sanitizer build (`make test-san` or CI) before opening a Pull Request.
 5. Open a PR into `main`, link the corresponding GitHub Issue & Milestone (`Checkpoint 1`, `Checkpoint 2`, `Checkpoint 3`, `Final`), and get **1 reviewer** approval before merging.
-6. Record any AI syntax/debugging help or lab/teammate code reuse in `docs/attribution.md`.

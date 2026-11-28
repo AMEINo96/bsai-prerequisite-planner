@@ -10,4 +10,3 @@
 - [ ] Compiled with `-std=c++11 -Wall -Wextra -g` with **zero warnings**
 - [ ] Sanitizer build (`make test-san` or GitHub Actions CI) passes
 - [ ] Added/updated unit or integration tests in `tests/`
-- [ ] Updated `docs/attribution.md` if any AI help or external/lab/teammate code was used
