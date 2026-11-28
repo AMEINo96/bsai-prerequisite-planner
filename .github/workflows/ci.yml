@@ -21,4 +21,4 @@ jobs:
         run: make test-san
 
       - name: Build benchmark tool
-        run: make benchmark
+        run: make clean && make benchmark
