@@ -1,4 +1,5 @@
 #include "linked_list.h"
+#include <new>
 
 LinkedList::LinkedList() : head_(nullptr), tail_(nullptr), count_(0) {}
 
@@ -7,14 +8,27 @@ LinkedList::~LinkedList() {
 }
 
 ListNode* LinkedList::insert(const Record& rec) {
-    // TODO (Role 1): Allocate ListNode, append to list, update head_/tail_/count_
-    (void)rec;
-    return nullptr;
+    ListNode* node = new (std::nothrow) ListNode(rec);
+    if (node == nullptr) {
+        return nullptr;
+    }
+
+    if (head_ == nullptr) {
+        head_ = node;          // first node in the list
+    } else {
+        tail_->next = node;    // link after the current last node
+    }
+    tail_ = node;
+    ++count_;
+    return node;
 }
 
 ListNode* LinkedList::findById(int id) const {
-    // TODO (Role 1): Traverse list and return node matching id
-    (void)id;
+    for (ListNode* curr = head_; curr != nullptr; curr = curr->next) {
+        if (curr->data.id == id) {
+            return curr;
+        }
+    }
     return nullptr;
 }
 
