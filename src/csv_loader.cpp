@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <new>
 
 // ---------- Helpers for the records loader (Role 1) ----------
 namespace {
@@ -125,12 +126,175 @@ int loadRecordsCSV(const std::string& filepath, LinkedList& list, HashTable* ind
     return loaded;
 }
 
+// ---------- Helpers for the edges loader (Role 2) ----------
+namespace {
+
+// Splits "prereq_id,course_id" at its single comma. Fails unless there are
+// exactly 2 fields (so "1", "1,2,3" and "" are all rejected).
+bool splitEdgeLine(const std::string& line, std::string& first, std::string& second) {
+    std::string::size_type comma = line.find(',');
+    if (comma == std::string::npos || line.find(',', comma + 1) != std::string::npos) {
+        return false;
+    }
+    first = trim(line.substr(0, comma));
+    second = trim(line.substr(comma + 1));
+    return true;
+}
+
+// Remembers which (prereq, course) pairs were already accepted so a repeated
+// row can be rejected. Plain growing arrays: no STL containers allowed.
+class SeenEdges {
+public:
+    SeenEdges() : prereqs_(nullptr), courses_(nullptr), count_(0), capacity_(0) {}
+    ~SeenEdges() {
+        delete[] prereqs_;
+        delete[] courses_;
+    }
+    SeenEdges(const SeenEdges&) = delete;
+    SeenEdges& operator=(const SeenEdges&) = delete;
+
+    bool contains(int prereq, int course) const {
+        for (int i = 0; i < count_; ++i) {
+            if (prereqs_[i] == prereq && courses_[i] == course) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Returns false only if memory could not be allocated.
+    bool add(int prereq, int course) {
+        if (count_ == capacity_ && !grow()) {
+            return false;
+        }
+        prereqs_[count_] = prereq;
+        courses_[count_] = course;
+        ++count_;
+        return true;
+    }
+
+private:
+    bool grow() {
+        int newCapacity = (capacity_ == 0) ? 64 : capacity_ * 2;
+        int* newPrereqs = new (std::nothrow) int[newCapacity];
+        int* newCourses = new (std::nothrow) int[newCapacity];
+        if (newPrereqs == nullptr || newCourses == nullptr) {
+            delete[] newPrereqs;
+            delete[] newCourses;
+            return false;
+        }
+        for (int i = 0; i < count_; ++i) {
+            newPrereqs[i] = prereqs_[i];
+            newCourses[i] = courses_[i];
+        }
+        delete[] prereqs_;
+        delete[] courses_;
+        prereqs_ = newPrereqs;
+        courses_ = newCourses;
+        capacity_ = newCapacity;
+        return true;
+    }
+
+    int* prereqs_;
+    int* courses_;
+    int count_;
+    int capacity_;
+};
+
+} // namespace
+
 // ---------- Edges loader (Role 2) ----------
 int loadEdgesCSV(const std::string& filepath, const HashTable& index, Graph& graph) {
-    // TODO (Role 2): Open filepath, parse prereq_id,course_id,
-    // validate both IDs exist in HashTable, add edge to Graph.
-    (void)filepath;
-    (void)index;
-    (void)graph;
-    return 0;
+    std::ifstream file(filepath.c_str());
+    if (!file.is_open()) {
+        std::cerr << "Error: cannot open edges file: " << filepath << "\n";
+        return -1;
+    }
+
+    SeenEdges seen;
+    std::string line;
+    int lineNumber = 0;
+    int loaded = 0;
+    int rejected = 0;
+
+    while (std::getline(file, line)) {
+        ++lineNumber;
+
+        // Skip the invisible UTF-8 marker some editors add to the first line.
+        if (lineNumber == 1 && line.compare(0, 3, "\xEF\xBB\xBF") == 0) {
+            line.erase(0, 3);
+        }
+
+        line = trim(line);
+        if (line.empty()) {
+            continue;
+        }
+
+        std::string firstText;
+        std::string secondText;
+        if (!splitEdgeLine(line, firstText, secondText)) {
+            std::cerr << "Rejected edge line " << lineNumber << ": expected 2 fields\n";
+            ++rejected;
+            continue;
+        }
+        if (lineNumber == 1 && firstText == "prereq_id") {
+            continue; // header row
+        }
+
+        int prereqId = 0;
+        int courseId = 0;
+        if (!parseInt(firstText, prereqId) || !parseInt(secondText, courseId)) {
+            std::cerr << "Rejected edge line " << lineNumber << ": invalid number\n";
+            ++rejected;
+            continue;
+        }
+
+        // Both endpoints must be real courses that were loaded from records.csv.
+        if (index.findById(prereqId) == nullptr) {
+            std::cerr << "Rejected edge line " << lineNumber << ": unknown prerequisite ID "
+                      << prereqId << "\n";
+            ++rejected;
+            continue;
+        }
+        if (index.findById(courseId) == nullptr) {
+            std::cerr << "Rejected edge line " << lineNumber << ": unknown course ID "
+                      << courseId << "\n";
+            ++rejected;
+            continue;
+        }
+        if (prereqId == courseId) {
+            std::cerr << "Rejected edge line " << lineNumber << ": course " << courseId
+                      << " cannot be its own prerequisite\n";
+            ++rejected;
+            continue;
+        }
+        if (seen.contains(prereqId, courseId)) {
+            std::cerr << "Rejected edge line " << lineNumber << ": duplicate edge "
+                      << prereqId << " -> " << courseId << "\n";
+            ++rejected;
+            continue;
+        }
+
+        // Valid edge. Make sure both vertices exist, then add the edge. The
+        // addVertex result is ignored on purpose: it may report "already there".
+        graph.addVertex(prereqId);
+        graph.addVertex(courseId);
+        if (!graph.addEdge(prereqId, courseId)) {
+            std::cerr << "Rejected edge line " << lineNumber << ": graph refused edge "
+                      << prereqId << " -> " << courseId << "\n";
+            ++rejected;
+            continue;
+        }
+        if (!seen.add(prereqId, courseId)) {
+            std::cerr << "Error: out of memory at edge line " << lineNumber << "\n";
+            ++loaded; // this edge is already in the graph
+            break;
+        }
+        ++loaded;
+    }
+
+    if (rejected > 0) {
+        std::cerr << "Edges: " << loaded << " loaded, " << rejected << " rejected\n";
+    }
+    return loaded;
 }
