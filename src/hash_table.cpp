@@ -1,4 +1,5 @@
 #include "hash_table.h"
+#include <new>
 
 HashTable::HashTable(int capacity)
     : buckets_(nullptr), capacity_(capacity > 0 ? capacity : 101), count_(0) {
@@ -20,15 +21,37 @@ int HashTable::hash(int id) const {
 }
 
 bool HashTable::insert(int id, ListNode* node) {
-    // TODO (Role 2): Check for duplicate ID, insert HashNode at bucket head
-    (void)id;
-    (void)node;
-    return false;
+    if (node == nullptr) {
+        return false; // nothing to index
+    }
+
+    int slot = hash(id);
+
+    // Reject duplicates: walk the chain of this bucket looking for the same key.
+    for (HashNode* curr = buckets_[slot]; curr != nullptr; curr = curr->next) {
+        if (curr->key == id) {
+            return false;
+        }
+    }
+
+    // Insert at the head of the chain (O(1)). The HashNode only stores the
+    // pointer; the LinkedList keeps ownership of the ListNode.
+    HashNode* entry = new (std::nothrow) HashNode(id, node);
+    if (entry == nullptr) {
+        return false; // out of memory
+    }
+    entry->next = buckets_[slot];
+    buckets_[slot] = entry;
+    ++count_;
+    return true;
 }
 
 ListNode* HashTable::findById(int id) const {
-    // TODO (Role 2): Hash id and traverse bucket chain
-    (void)id;
+    for (HashNode* curr = buckets_[hash(id)]; curr != nullptr; curr = curr->next) {
+        if (curr->key == id) {
+            return curr->record_node;
+        }
+    }
     return nullptr;
 }
 
