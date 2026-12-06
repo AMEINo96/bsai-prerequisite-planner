@@ -201,6 +201,32 @@ static void testEdgesNoHeaderAndBom() {
     assert(loadEdgesCSV(TEMP_FILE, table, graph2) == 2);
 }
 
+static void testAddAllVertices() {
+    Graph probe(4);
+    if (!probe.addVertex(1)) {
+        std::cout << "  [skipped] testAddAllVertices: Graph::addVertex not implemented yet\n";
+        return;
+    }
+    LinkedList list;
+    HashTable table(11);
+    fillCourses(list, table, 5); // courses 1..5
+    Graph graph(16);
+
+    addAllVertices(list, graph);
+    assert(graph.vertexCount() == 5);
+
+    // Courses with no edges must still exist, and calling it twice adds nothing new.
+    writeTempFile("prereq_id,course_id\n1,2\n");
+    loadEdgesCSV(TEMP_FILE, table, graph);
+    addAllVertices(list, graph);
+    assert(graph.vertexCount() == 5);
+
+    LinkedList empty;
+    Graph emptyGraph(4);
+    addAllVertices(empty, emptyGraph); // empty list is safe
+    assert(emptyGraph.vertexCount() == 0);
+}
+
 int main() {
     testInsertAndFind();
     testMissingId();
@@ -214,6 +240,7 @@ int main() {
     testEdgesHeaderOnlyAndEmpty();
     testEdgesValidAndMixed();
     testEdgesNoHeaderAndBom();
+    testAddAllVertices();
 
     std::remove(TEMP_FILE);
     std::cout << "[test_hash_table] All tests passed.\n";

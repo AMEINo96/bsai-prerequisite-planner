@@ -298,3 +298,10 @@ int loadEdgesCSV(const std::string& filepath, const HashTable& index, Graph& gra
     }
     return loaded;
 }
+
+// ---------- Vertex registration (Role 2) ----------
+void addAllVertices(const LinkedList& list, Graph& graph) {
+    for (ListNode* curr = list.getHead(); curr != nullptr; curr = curr->next) {
+        graph.addVertex(curr->data.id); // result ignored: "already present" is fine
+    }
+}
