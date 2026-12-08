@@ -1,0 +1,5 @@
+id,code,title,credit_hours,semester
+1,CS101,Intro Programming,4,1
+2,CS102,Data Structures Lite,4,2
+2,CS999,Same Id Again,3,2
+3,CS103,Algorithms Lite,3,3
