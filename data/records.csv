@@ -1,1 +1,39 @@
 id,code,title,credit_hours,semester
+1,CS118,Programming Fundamentals,4,1
+2,CS212,Object Oriented Programming,4,2
+3,MT101,Calculus I,3,1
+4,MT104,Discrete Mathematics,3,2
+5,CS250,Data Structures,4,3
+6,PH101,Applied Physics,3,1
+7,HU101,Functional English,3,1
+8,HU102,Islamic Studies,2,1
+9,MT102,Linear Algebra,3,2
+10,EE120,Digital Logic Design,3,2
+11,HU103,Communication Skills,3,2
+12,MT201,Probability and Statistics,3,3
+13,CS220,Computer Organization and Assembly Language,3,3
+14,MT203,Multivariable Calculus,3,3
+15,HU201,Pakistan Studies,2,3
+16,CS320,Design and Analysis of Algorithms,3,4
+17,CS330,Operating Systems,4,4
+18,CS310,Database Systems,4,4
+19,AI210,Artificial Intelligence,3,4
+20,MT301,Numerical Computing,3,4
+21,AI301,Machine Learning,4,5
+22,CS340,Computer Networks,3,5
+23,CS360,Software Engineering,3,5
+24,AI310,Knowledge Representation and Reasoning,3,5
+25,HU301,Technical and Business Writing,3,5
+26,AI401,Deep Learning,4,6
+27,AI410,Natural Language Processing,3,6
+28,AI420,Computer Vision,3,6
+29,CS350,Information Security,3,6
+30,CS370,Parallel and Distributed Computing,3,6
+31,AI501,Reinforcement Learning,3,7
+32,AI510,Big Data Analytics,3,7
+33,AI520,Generative AI,3,7
+34,CS491,Final Year Project I,3,7
+35,HU401,Professional Practices and Ethics,2,7
+36,CS492,Final Year Project II,3,8
+37,AI530,Ethics and Governance of AI,2,8
+38,AI540,Robotics and Intelligent Systems,3,8
