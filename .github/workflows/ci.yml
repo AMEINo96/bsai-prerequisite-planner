@@ -14,11 +14,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check dataset and expected answers
+        run: make check-data PYTHON=python3
+
       - name: Build main binary with ASan & UBSan
         run: make san
 
       - name: Run all tests with ASan & UBSan
-        run: make test-san
+        run: make test-san PYTHON=python3
 
       - name: Build benchmark tool
-        run: make clean && make benchmark
+        run: make benchmark
+
+      - name: Run lookup benchmark
+        run: ./build/benchmark_lookup
