@@ -29,7 +29,7 @@ The supplied dataset has **38 courses and 47 directed edges**. Calculus I (ID 3)
 The records loader checks duplicates by a list scan, so loading V valid records is O(V squared) in the worst case. The edge loader's linear seen-pair search can take O(E squared). These costs are acceptable for the small supplied dataset but matter when scaling it.
 
 ## 2. Hash vs. Linear-Scan Timing Comparison (Role 2)
-Measured locally on Windows using the Makefile's C++11 debug flags (`-Wall -Wextra -g`, no optimization), 10 December 2026. Each row averages 2,000 lookups. Both structures reference the same nodes; hash capacity is 2N + 1. Existing queries are spread across the IDs; missing queries force the list to scan every node.
+Measured locally on Windows with MSYS2 GCC 16.2.0 using the Makefile's C++11 debug flags (`-Wall -Wextra -g`, no optimization), 10 December 2026. Each row averages 2,000 lookups. Both structures reference the same nodes; hash capacity is 2N + 1. Existing queries are spread across the IDs; missing queries force the list to scan every node.
 
 | N | Query | List ns/lookup | Hash ns/lookup | Speedup |
 |---:|---|---:|---:|---:|
@@ -72,7 +72,9 @@ Commands: `make all test test-cli check-data benchmark`.
 
 ### Sanitizer verification
 
-ASan/UBSan verification for this integration change is pending the updated Linux GitHub Actions run. The existing Windows MinGW runtime does not provide these sanitizers. CI runs `make san` and `make test-san PYTHON=python3`; the latter executes all six C++ test programs and the CLI scenarios. Sanitizer objects are isolated in `build-san/` to prevent mixing flags with normal objects. The report will record the actual run result once available.
+**Passed on Linux GitHub Actions**, 10 December 2026, for implementation commit `704c13b`: [sanitizer verification run](https://github.com/AMEINo96/bsai-prerequisite-planner/actions/runs/48548798566).
+
+The run completed dataset consistency checks, the planner build with `-fsanitize=address,undefined`, all six C++ test programs, all 14 CLI scenarios with the sanitized binary, and the normal benchmark. No sanitizer errors were reported. CI runs `make san` and `make test-san PYTHON=python3`; sanitizer objects are isolated in `build-san/` to prevent mixing flags with normal objects. Local Windows builds use MSYS2 GCC without sanitizers; the Linux run supplies the sanitizer evidence.
 
 ## 4. Limits and interpretation
 
