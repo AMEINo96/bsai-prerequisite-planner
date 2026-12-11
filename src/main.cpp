@@ -141,7 +141,7 @@ int main(int argc, char* argv[]) {
     std::cout << "Unlock results mean downstream dependents, not immediate enrollment eligibility.\n";
 
     int choice;
-    while (readInt("\n1. List courses\n2. Find course by ID\n3. What does a course unlock? (BFS)\n"
+    while (readInt("\n1. List courses\n2. Find course by ID or code\n3. What does a course unlock? (BFS)\n"
                    "4. Show prerequisites (BFS)\n5. Rank by total dependents\n"
                    "6. Show prerequisite order\n7. Check enrollment eligibility\n0. Exit\nChoice: ", choice)) {
         if (choice == 0) break;
@@ -243,7 +243,7 @@ int main(int argc, char* argv[]) {
                 }
             }
         } else {
-            std::cout << "Choose an option from 0 to 6. Use 7 to check enrollment eligibility.\n";
+            std::cout << "Choose an option from 0 to 7.\n";
         }
     }
     std::cout << "Goodbye.\n";
