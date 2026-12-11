@@ -1,5 +1,6 @@
 # Build artifacts
 build/
+build-san/
 *.o
 *.obj
 *.exe

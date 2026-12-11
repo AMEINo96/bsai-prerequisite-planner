@@ -2,7 +2,9 @@ CXX       := g++
 CXXFLAGS  := -std=c++11 -Wall -Wextra -g -Iinclude
 SANFLAGS  := -fsanitize=address,undefined
 
-BUILD_DIR := build
+BUILD_DIR ?= build
+PYTHON ?= python
+HEADERS := $(wildcard include/*.h)
 
 ifeq ($(OS),Windows_NT)
 	EXE_EXT     := .exe
@@ -34,23 +36,24 @@ TEST_SRCS := tests/test_storage.cpp \
 
 TEST_BINS := $(patsubst tests/%.cpp,$(BUILD_DIR)/%$(EXE_EXT),$(TEST_SRCS))
 
-.PHONY: all san test test-san benchmark clean dirs
+.PHONY: all san test test-san benchmark clean dirs test-cli check-data
 
 all: dirs $(TARGET)
 
-san: CXXFLAGS += $(SANFLAGS)
-san: clean all
+# Keep sanitizer objects separate from normal objects; never reuse mixed flags.
+san:
+	$(MAKE) BUILD_DIR=build-san CXXFLAGS="$(CXXFLAGS) $(SANFLAGS)" all
 
 dirs:
 	@$(MKDIR_BUILD)
 
-$(BUILD_DIR)/%.o: src/%.cpp
+$(BUILD_DIR)/%.o: src/%.cpp $(HEADERS) | dirs
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(TARGET): $(CORE_OBJS) $(MAIN_OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-$(BUILD_DIR)/test_%$(EXE_EXT): tests/test_%.cpp $(CORE_OBJS)
+$(BUILD_DIR)/test_%$(EXE_EXT): tests/test_%.cpp $(CORE_OBJS) $(HEADERS) tests/expected_answers.h | dirs
 	$(CXX) $(CXXFLAGS) $< $(CORE_OBJS) -o $@
 
 ifeq ($(OS),Windows_NT)
@@ -65,8 +68,14 @@ test: dirs $(TEST_BINS)
 	@echo "All tests passed."
 endif
 
-test-san: CXXFLAGS += $(SANFLAGS)
-test-san: clean test
+test-san:
+	$(MAKE) BUILD_DIR=build-san CXXFLAGS="$(CXXFLAGS) $(SANFLAGS)" test test-cli
+
+test-cli: all
+	$(PYTHON) tools/test_cli.py $(TARGET)
+
+check-data:
+	$(PYTHON) tools/gen_expected.py --check
 
 benchmark: dirs $(CORE_OBJS)
 	$(CXX) $(CXXFLAGS) tools/benchmark_lookup.cpp $(CORE_OBJS) -o $(BUILD_DIR)/benchmark_lookup$(EXE_EXT)

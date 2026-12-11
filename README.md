@@ -81,6 +81,60 @@ make test-san
 make clean
 ```
 
+Run the planner **from the repository root** after building:
+
+```powershell
+# Windows / PowerShell
+.\build\bsai_planner.exe
+```
+
+```bash
+# Linux / WSL
+./build/bsai_planner
+```
+
+The menu lists courses, finds a course by ID, shows downstream dependents or
+prerequisites with BFS, ranks courses by total distinct dependents, and shows a
+topological prerequisite order. Enter `0` to exit; end-of-input also exits.
+Non-numeric input, unknown IDs and invalid menu choices are reported without
+terminating the session.
+
+Default input files are `data/records.csv` and `data/edges.csv`. Pass both paths
+to use another dataset, for example:
+
+```powershell
+.\build\bsai_planner.exe data/fixtures/single_records.csv data/fixtures/empty_edges.csv
+```
+
+Missing files return a nonzero exit code. Invalid CSV rows are reported and
+skipped by the loaders. Cycles produce a warning and prevent topological ordering;
+reachability queries remain cycle-safe. An unlock query reports direct and
+indirect dependents; it does not determine immediate enrollment eligibility.
+Ranking uses transitive dependent count descending, then course ID ascending.
+
+The included 38-course, 47-edge dataset is a BSAI-style example, not an official
+SEECS degree plan. See `docs/role4_graph_and_data.md` for its assumptions.
+
+### Verification and benchmark
+
+```bash
+make test                  # Six C++ test programs, including integration
+make test-cli              # 14 CLI scenarios; requires Python 3
+make check-data            # Verify generated expected answers match the CSVs
+make benchmark             # Build the lookup benchmark
+```
+
+Run `build/benchmark_lookup.exe` on Windows or `./build/benchmark_lookup` on Linux.
+Use `PYTHON=python3` with make if that is your Python command.
+Sanitizer builds use a separate `build-san/` directory, so switching between
+normal and sanitizer builds does not mix object files. On Linux/WSL,
+`make san` builds the sanitized planner and `make test-san PYTHON=python3`
+runs both the C++ suite and CLI scenarios with ASan and UBSan.
+Use `make BUILD_DIR=build-san clean` to remove sanitizer artifacts.
+
+Quick demo: choose `3`, then course ID `3` (Calculus I) to see 17 dependents;
+choose `5`, then `5` to see the top five prerequisite courses.
+
 ---
 
 ## GitHub Workflow
