@@ -26,7 +26,7 @@ def main():
         "Total: 11", "Dependents", "Level 6:", "Goodbye.",
     ])
     run("bad\n2x\n999999999999999999999\n99\n2\nno\n999\n5\n-1\n0\n", [
-        "Enter a whole number.", "Choose an option from 0 to 6.",
+        "Enter a whole number.", "Choose an option from 0 to 7.",
         "Course ID not found.", "Enter zero or a positive number.", "Goodbye.",
     ])
     run("3\n6\n4\n6\n0\n", ["No related courses.", "Total: 0"])
@@ -46,7 +46,18 @@ def main():
     run("", ["cannot open edges file"], ("data/records.csv", "data/missing.csv"), code=1)
     run("", ["Usage:"], ("unexpected",), code=1)
     run("", ["Usage:"], ("--help",))
-    print("[test_cli] All 14 CLI scenarios passed.")
+    # Demo UX: case-insensitive code lookup, credit total, and eligibility check.
+    run("2\ncs250\n4\nAI540\n7\nCS250\nnone\n7\nCS250\nCS212\n7\nCS250\nCS212, MT104\n0\n", [
+        "5 | CS250 | Data Structures",
+        "Total: 11 prerequisites (37 credits)",
+        "Missing direct prerequisite(s):",
+        "CS212",
+        "MT104",
+        "Eligible to enroll!",
+        "Goodbye.",
+    ])
+    run("7\n", ["Goodbye."])
+    print("[test_cli] All 16 CLI scenarios passed.")
 
 
 if __name__ == "__main__":

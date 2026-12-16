@@ -93,11 +93,12 @@ Run the planner **from the repository root** after building:
 ./build/bsai_planner
 ```
 
-The menu lists courses, finds a course by ID, shows downstream dependents or
-prerequisites with BFS, ranks courses by total distinct dependents, and shows a
-topological prerequisite order. Enter `0` to exit; end-of-input also exits.
-Non-numeric input, unknown IDs and invalid menu choices are reported without
-terminating the session.
+The menu lists courses, finds a course by numeric ID or course code (case-insensitive),
+shows downstream dependents or prerequisites with BFS (including total prerequisite
+credit hours), ranks courses by total distinct dependents, shows a topological
+prerequisite order, and checks enrollment eligibility against completed courses.
+Enter `0` to exit; end-of-input also exits. Non-numeric menu choices, unknown
+courses, and out-of-range options are reported without terminating the session.
 
 Default input files are `data/records.csv` and `data/edges.csv`. Pass both paths
 to use another dataset, for example:
@@ -119,7 +120,7 @@ SEECS degree plan. See `docs/role4_graph_and_data.md` for its assumptions.
 
 ```bash
 make test                  # Six C++ test programs, including integration
-make test-cli              # 14 CLI scenarios; requires Python 3
+make test-cli              # 16 CLI scenarios; requires Python 3
 make check-data            # Verify generated expected answers match the CSVs
 make benchmark             # Build the lookup benchmark
 ```

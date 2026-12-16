@@ -9,7 +9,7 @@ Assembled by Role 5 (Test & Integration), 10 December 2026.
 - **Ranking:** Merge sort orders pointers to shared nodes by transitive dependent count descending, breaking ties by ascending course ID. It leaves the linked-list order unchanged. The temporary pointer array is deleted after printing.
 - **Integration:** `src/main.cpp` loads records into the list and hash index, registers every course with `addAllVertices`, then loads edges. Registering all courses preserves isolated IDs 6, 8 and 15. The hash index is destroyed before the course list, so its references remain valid during its lifetime.
 
-The CLI exposes listing, indexed lookup, BFS dependents, BFS prerequisites, ranking and topological order. Whole-line integer parsing handles malformed numbers, overflow and trailing junk. EOF exits cleanly even at a submenu. Missing files return failure; invalid CSV rows are reported and skipped. Cyclic datasets remain queryable but cannot produce a topological order.
+The CLI exposes listing, indexed lookup (by numeric ID or case-insensitive course code), BFS dependents, BFS prerequisites with combined credit hours, ranking, topological order, and direct-prerequisite enrollment eligibility checking. Whole-line integer parsing handles malformed numbers, overflow and trailing junk. EOF exits cleanly even at a submenu. Missing files return failure; invalid CSV rows are reported and skipped. Cyclic datasets remain queryable but cannot produce a topological order.
 
 ### Data and expected results
 
@@ -61,7 +61,7 @@ Local Windows verification completed with zero compiler warnings:
 | Graph | 34 tests, 235 checks; zero failures |
 | Required edge cases | All 5 passed |
 | Integration | Real dataset, invalid edges and cyclic dataset passed |
-| CLI | All 14 scenarios passed |
+| CLI | All 16 scenarios passed |
 | Expected-answer generator | Both generated files up to date |
 
 The five required edge cases exercise empty CSVs, a single isolated record, duplicate-ID rejection preserving the first record, missing-ID lookup and forced collisions with a one-bucket hash table. Integration verifies every hash entry points to the list's exact node, every course's dependent count, BFS IDs and depths, prerequisite results, all 38 ranking positions, isolated courses, and unchanged storage order. Invalid-edge fixtures verify unknown endpoints, duplicates and self-loops are rejected. Cycle integration verifies traversal terminates, excludes the start, counts each reachable course once, and refuses a topological order.
