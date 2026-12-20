@@ -41,22 +41,37 @@ bsai-prerequisite-planner/
 │   └── benchmark_lookup.cpp# Role 2: Hash vs linear-scan timing
 ├── docs/                   # Documentation & reports
 │   ├── expected_answers.md # Role 4: Hand-computed BFS & ranking answers
-│   └── report.md           # Role 5: Final report assembly
 ├── Makefile                # Build & test automation (Role 5)
-└── README.md
+├── README.md
+└── report.pdf              # Design report (assembled by Role 5)
 ```
+
+---
+
+## Coding Conventions
+
+- **Language and build:** C++11, `g++ -std=c++11 -Wall -Wextra -g` (plus `-fsanitize=address,undefined` on Linux). Zero warnings is required.
+- **File layout:** one component per header/source pair. Headers go in `include/`, implementations in `src/`, tests in `tests/`, timing/utility programs in `tools/`, data files in `data/`.
+- **File names:** `snake_case` (`linked_list.h`, `hash_table.cpp`, `test_graph.cpp`). Include guards are `UPPER_SNAKE_CASE_H`.
+- **Naming:** types are `PascalCase` (`LinkedList`, `ListNode`, `HashTable`, `Graph`); functions and methods are `camelCase` (`findById`, `loadRecordsCSV`, `mergeSortByImportance`); struct fields and local variables are `snake_case` (`credit_hours`, `unlocked_count`); private data members end with an underscore (`n_`, `m_`, `cap_`).
+- **Formatting:** 4-space indentation, no tabs, opening brace on the same line, one statement per line.
+- **Comments:** Doxygen-style `/** @brief ... */` on classes and public functions, noting which role owns them.
+- **Memory:** raw pointers with manual `new`/`delete`. Every class that allocates has a destructor that frees everything; copying is disabled (`= delete`) where a shallow copy would be unsafe. The hash table, ranking array and CLI hold pointers to the linked list's nodes and never own them.
+- **Library rule:** no STL containers (`vector`, `list`, `deque`, `stack`, `queue`, `map`, `unordered_map`, `set`, `priority_queue`) in Components 1-4. `std::string` and standard I/O are allowed.
+- **Input handling:** loaders print `Rejected line N: reason` to `std::cerr` and skip invalid rows (duplicate IDs, edges to unknown IDs, malformed numbers, self-loops, repeated edges); a missing file returns a nonzero exit code.
+- **Tests:** every component has at least 3 unit tests with known expected output, plus the 5 required edge cases and an integration test; every member writes the tests for their own code.
 
 ---
 
 ## Team Roles (CLO5 Ownership)
 
-| # | Role | What You Own | Primary Files |
-|---|------|--------------|---------------|
-| 1 | **Storage** | Shared `Record` struct, linked list, records-file loader, Component 1 unit tests | `include/record.h`, `include/linked_list.h`, `src/linked_list.cpp`, `src/csv_loader.cpp` (records), `tests/test_storage.cpp` |
-| 2 | **Validation & Lookup** | Edges-file loader with validation, hash table (chaining), hash-vs-scan timing comparison | `include/hash_table.h`, `src/hash_table.cpp`, `src/csv_loader.cpp` (edges), `tests/test_hash_table.cpp`, `tools/benchmark_lookup.cpp` |
-| 3 | **Smart Feature** | Merge sort ranking over the shared store, unit tests | `include/merge_sort.h`, `src/merge_sort.cpp`, `tests/test_merge_sort.cpp` |
-| 4 | **Graph & Data** | Dataset (`20–60` courses), edges file, hand-computed expected answers, graph with BFS/DFS | `data/records.csv`, `data/edges.csv`, `include/graph.h`, `src/graph.cpp`, `tests/test_graph.cpp`, `docs/expected_answers.md` |
-| 5 | **Test & Integration** | `Makefile`, test harness, 5 edge cases, sanitizer builds, `main.cpp`, report assembly | `Makefile`, `src/main.cpp`, `tests/test_edge_cases.cpp`, `tests/test_integration.cpp`, `docs/report.md` |
+| # | Member | Role | What You Own | Primary Files |
+|---|--------|------|--------------|---------------|
+| 1 | Zainab Parveen (550827) | **Storage** | Shared `Record` struct, linked list, records-file loader, Component 1 unit tests | `include/record.h`, `include/linked_list.h`, `src/linked_list.cpp`, `src/csv_loader.cpp` (records), `tests/test_storage.cpp` |
+| 2 | Tayyba Bashir (541628) | **Validation & Lookup** | Edges-file loader with validation, hash table (chaining), hash-vs-scan timing comparison | `include/hash_table.h`, `src/hash_table.cpp`, `src/csv_loader.cpp` (edges), `tests/test_hash_table.cpp`, `tools/benchmark_lookup.cpp` |
+| 3 | Amina Ahmad (542601) | **Smart Feature** | Merge sort ranking over the shared store, unit tests | `include/merge_sort.h`, `src/merge_sort.cpp`, `tests/test_merge_sort.cpp` |
+| 4 | Abeera Nadeem (542629) | **Graph & Data** | Dataset (`20–60` courses), edges file, hand-computed expected answers, graph with BFS/DFS | `data/records.csv`, `data/edges.csv`, `include/graph.h`, `src/graph.cpp`, `tests/test_graph.cpp`, `docs/expected_answers.md` |
+| 5 | Muhammad Amein (555912) | **Test & Integration** | `Makefile`, test harness, 5 edge cases, sanitizer builds, `main.cpp`, report assembly | `Makefile`, `src/main.cpp`, `tests/test_edge_cases.cpp`, `tests/test_integration.cpp`, `report.pdf` |
 
 ---
 
